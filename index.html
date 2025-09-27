@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>lab-7</title>
+</head>
+<body>
+    <style>
+        :root{
+            --color-red: red;
+            --color-green: green;
+            --color-blue: blue;
+            --color-white: rgb(255, 255, 255);
+            --color-black: black;
+            --color-yellow: yellow;
+        }
+        *,
+        *::after,
+        *::before{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            color: var(--color-black);
+        }
+        .page{
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+        }
+        .d-flex{
+            display: flex;
+        }
+        .d-flex-column{
+            display: flex;
+            flex-direction: column;
+        }
+        .d-flex-center{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page{
+            & > .header{
+                & > .header__panel{
+                    gap: 2px;
+                }
+            }
+            & > .field{
+                flex: 1;
+                position: relative;
+            }
+        }
+        /* figures */
+        .circle{
+            aspect-ratio: 1;
+            border-radius: 100%;
+            background-color: var(--color-green);
+            border: 1px solid var(--color-black);
+        }
+        .sq{
+            aspect-ratio: 1;
+            background-color: var(--color-red);
+            border: 1px solid var(--color-black);
+        }
+        .triangle{
+            border-color: transparent;
+            border-bottom-color: var(--color-blue);
+            border-style: solid;
+        }
+        .foc{
+            background-color: var(--color-yellow);
+        }
+        .foc-tr{
+            border-bottom-color: var(--color-yellow);
+        }
+    </style>
+    <div class="page d-flex-column">
+        <div class="header d-flex-column">
+            <div class="header__count">
+                <input type="number" name="" id="number-fig" min="0">
+            </div>
+            <div class="header__panel d-flex">
+                <button>Квадрат</button>
+                <button>Треугольник</button>
+                <button>Круг</button>
+            </div>
+        </div>
+        <main class="field" id="field">
+
+        </main>
+    </div>
+    <script>
+        const countFigEl = document.getElementById('number-fig');
+        let countEls = 0;
+        countFigEl.addEventListener('input', (e) => {
+            console.log(e.target.value)
+            countEls = Number(e?.target?.value) || 0;
+        });
+
+        const fieldEl = document.getElementById('field');
+
+        const btnsEls = document.querySelectorAll('button');
+
+        const getStyleRandomPosition = () => {
+            const minWidth = 50;
+            const maxWidth = 250;
+            const getRandowWidth = () => minWidth + Math.random() * (maxWidth-minWidth);
+
+            const width = getRandowWidth();
+            const halfWidth = width / 2;
+            const calc = () => {
+                return `calc(
+                    ${halfWidth}px + (${100}% - ${width}px) * ${Math.random()}
+                )`
+            };
+            return { position: 'absolute', left: calc(), top: calc(), width: width + 'px', transform: 'translate(-50%, -50%)' }
+        }
+        const appendEl = (classEl) => {
+            const el = document.createElement('div');
+            el.classList.add(classEl);
+            
+            const styles = getStyleRandomPosition();
+    
+            for (const property in styles) {
+                el.style[property] = styles[property];
+            }
+            if(classEl === 'triangle'){
+                el.style.borderWidth = `calc(${el.style.width} / 2)`;
+            }
+
+            fieldEl.appendChild(el);
+
+            const callBack = () => {}
+            const removeIfExists = (cl) => {
+                const collection = document.getElementsByClassName(cl);
+                if(!collection.length) return;
+                
+                for(const el of collection){
+                    el.classList.remove(cl);
+                }
+            }
+
+            el.addEventListener('click', (e) => {
+                removeIfExists('foc');
+                removeIfExists('foc-tr');
+                if(classEl === 'triangle'){
+                    el.classList.add('foc-tr');
+                } else {
+                    el.classList.add('foc');
+                }
+            })
+            el.addEventListener('dblclick', () => {
+                fieldEl.removeChild(el);
+            })
+        }
+        const mapIndex = {
+            0: 'sq', 
+            1: 'triangle', 
+            2: 'circle'
+        }
+        btnsEls.forEach((el, index) => {
+            el.addEventListener('click', () => {
+                for(let i = 0; i < countEls; ++i){
+                    appendEl(mapIndex[index]);
+                }
+            })
+        })
+    </script>
+</body>
+</html>
